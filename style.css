@@ -44,6 +44,13 @@ h1 { font-size: 1.12rem; }
 .workspace { flex: 1 0 auto; padding: 26px 18px 24px; }
 .page-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 .page-heading h2 { font-size: 1.35rem; }
+.quiz-reminder {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 5px 12px; min-height: 42px; margin-bottom: 14px;
+  border: 1px solid #4d486f; border-radius: 12px; color: #c7c2ff; background: #24213a;
+  font-size: .9rem;
+}
+.quiz-reminder .button { padding: 5px 9px; white-space: nowrap; }
 
 .progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; color: var(--primary-text); font-size: .875rem; }
 .progress-row span { min-width: 6.3em; text-align: right; }
@@ -134,6 +141,12 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; 
   padding: 12px 14px; background: var(--card-bg); color: var(--text); margin-bottom: 12px;
 }
 #word-search::placeholder { color: var(--muted); }
+.library-filters { display: flex; gap: 8px; margin-bottom: 12px; }
+.library-filters button {
+  min-height: 44px; padding: 6px 14px; border: 1px solid var(--border);
+  border-radius: 999px; background: var(--card-bg); color: var(--muted); font-size: .875rem; font-weight: 650;
+}
+.library-filters button[aria-pressed="true"] { border-color: var(--primary); background: #2c2851; color: var(--text); }
 .word-list { display: grid; gap: 8px; list-style: none; padding: 0; }
 .word-list-item { border: 1px solid var(--border); border-radius: 11px; background: var(--card-bg); }
 .word-entry {

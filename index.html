@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f0f13">
   <title>多益單字卡｜20 字試用版</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="task-calendar.css?v=5">
   <script defer src="cards.js?v=3"></script>
   <script defer src="card-pictures.js?v=3"></script>
   <script defer src="pos-guide.js?v=3"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="task-calendar.js?v=5"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <header class="top-bar">
@@ -26,6 +28,10 @@
   </header>
 
   <main class="workspace">
+    <aside id="today-reminder" class="quiz-reminder" aria-label="今日抽考提醒" hidden>
+      <span id="reminder-message" role="status"></span>
+      <button id="reminder-action" type="button" class="button">去抽考</button>
+    </aside>
     <section id="daily" aria-labelledby="daily-title">
       <div class="page-heading">
         <h2 id="daily-title">每日抽考</h2>
@@ -63,6 +69,10 @@
       <div id="library-list">
         <label for="word-search" class="visually-hidden">搜尋英文或中文</label>
         <input id="word-search" type="search" placeholder="搜尋英文或中文" autocomplete="off">
+        <div class="library-filters" role="group" aria-label="篩選單字">
+          <button id="library-filter-all" type="button" aria-pressed="true" data-library-filter="all">全部</button>
+          <button id="library-filter-review" type="button" aria-pressed="false" data-library-filter="review">需複習</button>
+        </div>
         <ul id="word-list" class="word-list"></ul>
         <p id="no-matches" class="empty-message muted" hidden>找不到符合的單字。</p>
         <a class="credits-link" href="圖片來源.txt" target="_blank" rel="noopener">圖片來源與授權</a>
@@ -70,6 +80,27 @@
       <div id="library-card" hidden>
         <button id="back-to-list" type="button" class="button back-button">返回單字列表</button>
         <div id="library-detail"></div>
+      </div>
+    </section>
+    <section id="task-calendar" aria-labelledby="calendar-title" hidden>
+      <div class="page-heading">
+        <h2 id="calendar-title">任務日曆</h2>
+        <span id="calendar-date-label" class="muted"></span>
+      </div>
+      <div class="task-calendar-panel">
+        <div class="calendar-month-controls">
+          <button id="calendar-prev" class="button" type="button" aria-label="上個月">‹</button>
+          <h3 id="calendar-month" aria-live="polite"></h3>
+          <button id="calendar-next" class="button" type="button" aria-label="下個月">›</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <ol id="calendar-days" aria-label="月曆"></ol>
+        <div class="calendar-key">
+          <span>✓ 已完成</span>
+          <span>✕ 未完成</span>
+        </div>
       </div>
     </section>
     <p id="audio-status" class="audio-status" role="status" hidden></p>
@@ -82,6 +113,9 @@
       </button>
       <button type="button" aria-pressed="false" data-page="library">
         <span class="tab-icon" aria-hidden="true">📖</span>全部單字
+      </button>
+      <button type="button" aria-pressed="false" data-page="task-calendar">
+        <span class="tab-icon" aria-hidden="true">📅</span>任務日曆
       </button>
     </div>
   </nav>
