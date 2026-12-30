@@ -7,4 +7,5 @@
 保存的 GitHub 詞表版本 https://github.com/TKomi/FlashCard-Data/blob/9cb59d2086843d7f365afe64796196ac12897e60/tsl/TOEIC_Service_List.csv
 
 詞卡欄位與語音沿用 Eddy 英文字卡的做法。40 個 MP3 以本機 Kokoro am_puck 產生。
+記憶圖片用 ImageGen 生成。invoice 是辦公桌上的明細請款單，warehouse 是兩排貨架堆滿紙箱的倉庫。
 以瀏覽器開啟 index.html 可操作。每日抽考依裝置本地日期抽 10 張，同一天題目固定，作答進度保存在目前瀏覽器。

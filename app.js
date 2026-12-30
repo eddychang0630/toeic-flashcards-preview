@@ -4,6 +4,10 @@ const get = id => document.getElementById(id);
 const tabs = document.querySelectorAll('[data-page]');
 const cardsByWord = new Map(CARDS.map(card => [card[0], card]));
 const sortedCards = [...CARDS].sort((left, right) => left[0].localeCompare(right[0], 'en'));
+const cardPictures = new Map([
+  ['invoice', {src: 'images/invoice.webp', alt: '辦公桌上的明細請款單，列有品項、金額和應付總額。'}],
+  ['warehouse', {src: 'images/warehouse.webp', alt: '倉庫走道兩側的高貨架上堆放著成箱的貨物。'}]
+]);
 
 let dailyDate;
 let deck = [];
@@ -79,6 +83,15 @@ function makeCard(card) {
     const element = content.querySelector('[data-field="' + field + '"]');
     element.textContent = value;
     if (field.endsWith('-zh') && value === '—') element.hidden = true;
+  }
+  const picture = cardPictures.get(word);
+  if (picture) {
+    const image = document.createElement('img');
+    image.className = 'memory-picture';
+    image.src = picture.src;
+    image.alt = picture.alt;
+    image.decoding = 'async';
+    content.querySelector('.definition-block').after(image);
   }
   for (const form of forms.split(' | ')) {
     const item = document.createElement('li');
@@ -254,6 +267,11 @@ for (const tab of tabs) {
     window.scrollTo(0, 0);
   });
 }
+get('refresh-app').addEventListener('click', () => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('_refresh', String(Date.now()));
+  window.location.replace(url);
+});
 get('remember').addEventListener('click', () => answer(true));
 get('review').addEventListener('click', () => answer(false));
 get('restart').addEventListener('click', () => {
