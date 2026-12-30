@@ -5,18 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f0f13">
   <title>多益單字卡｜20 字試用版</title>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="cards.js?v=2"></script>
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="cards.js?v=3"></script>
+  <script defer src="card-pictures.js?v=3"></script>
+  <script defer src="pos-guide.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <header class="top-bar">
     <div class="top-content">
       <h1>📚 多益單字卡</h1>
       <span class="edition">20 字試用版</span>
-      <button id="refresh-app" class="refresh-button" type="button" aria-label="重新整理" title="重新整理">
-        <span aria-hidden="true">↻</span>
-      </button>
+      <div class="top-actions">
+        <button id="pos-guide-open" type="button" class="button guide-button" aria-haspopup="dialog">詞性規則</button>
+        <button id="refresh-app" class="refresh-button" type="button" aria-label="重新整理" title="重新整理">
+          <span aria-hidden="true">↻</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -60,6 +65,7 @@
         <input id="word-search" type="search" placeholder="搜尋英文或中文" autocomplete="off">
         <ul id="word-list" class="word-list"></ul>
         <p id="no-matches" class="empty-message muted" hidden>找不到符合的單字。</p>
+        <a class="credits-link" href="圖片來源.txt" target="_blank" rel="noopener">圖片來源與授權</a>
       </div>
       <div id="library-card" hidden>
         <button id="back-to-list" type="button" class="button back-button">返回單字列表</button>
@@ -79,6 +85,30 @@
       </button>
     </div>
   </nav>
+
+  <dialog id="pos-guide" class="pos-guide" aria-labelledby="pos-guide-title">
+    <div class="guide-header">
+      <h2 id="pos-guide-title">詞性辨認規則</h2>
+      <form method="dialog">
+        <button id="pos-guide-close" type="submit" class="button">關閉</button>
+      </form>
+    </div>
+    <p>做 Part 5、6 時，先看空格在句子裡的作用，再用字尾縮小選項，最後確認詞義和搭配。</p>
+    <div id="pos-rule-groups" class="rule-groups"></div>
+    <details class="guide-example">
+      <summary>容易混淆的情況</summary>
+      <ul id="pos-exceptions"></ul>
+    </details>
+    <section class="guide-example" aria-labelledby="pos-example-title">
+      <h3 id="pos-example-title">試著判斷空格詞性</h3>
+      <p lang="en">Written ___ is required before staff can place orders over $500.</p>
+      <p lang="en">authorize / authorization / authorized / authorizes</p>
+      <details>
+        <summary>查看答案與理由</summary>
+        <p><strong lang="en">authorization</strong>。空格和 written 一起組成主詞，written 修飾空格裡的名詞。<span lang="en">-tion</span> 也提供名詞的線索。</p>
+      </details>
+    </section>
+  </dialog>
 
   <template id="card-content">
     <article class="detail-card">
@@ -101,6 +131,10 @@
           <button class="audio-btn" type="button" data-audio="example" aria-label="播放英文例句" aria-pressed="false">▶</button>
         </div>
         <p class="translation" data-field="translation"></p>
+        <details class="pos-tip">
+          <summary>這句怎麼判斷詞性</summary>
+          <p data-field="pos-tip"></p>
+        </details>
       </div>
       <div class="card-section">
         <h4>詞性變化</h4>

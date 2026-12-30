@@ -4,10 +4,6 @@ const get = id => document.getElementById(id);
 const tabs = document.querySelectorAll('[data-page]');
 const cardsByWord = new Map(CARDS.map(card => [card[0], card]));
 const sortedCards = [...CARDS].sort((left, right) => left[0].localeCompare(right[0], 'en'));
-const cardPictures = new Map([
-  ['invoice', {src: 'images/invoice.webp', alt: '辦公桌上的明細請款單，列有品項、金額和應付總額。'}],
-  ['warehouse', {src: 'images/warehouse.webp', alt: '倉庫走道兩側的高貨架上堆放著成箱的貨物。'}]
-]);
 
 let dailyDate;
 let deck = [];
@@ -77,20 +73,22 @@ function makeCard(card) {
   const content = get('card-content').content.cloneNode(true);
   const fields = {
     word, ipa, pos, meaning, definition, example, translation, synonym, antonym,
-    'synonym-zh': synonymZh, 'antonym-zh': antonymZh
+    'synonym-zh': synonymZh, 'antonym-zh': antonymZh, 'pos-tip': POS_TIPS.get(word)
   };
   for (const [field, value] of Object.entries(fields)) {
     const element = content.querySelector('[data-field="' + field + '"]');
     element.textContent = value;
     if (field.endsWith('-zh') && value === '—') element.hidden = true;
   }
-  const picture = cardPictures.get(word);
+  const picture = CARD_PICTURES.get(word);
   if (picture) {
     const image = document.createElement('img');
     image.className = 'memory-picture';
+    image.classList.toggle('picture-icon', picture.kind === 'icon');
     image.src = picture.src;
     image.alt = picture.alt;
     image.decoding = 'async';
+    if (picture.position) image.style.objectPosition = picture.position;
     content.querySelector('.definition-block').after(image);
   }
   for (const form of forms.split(' | ')) {
@@ -101,6 +99,34 @@ function makeCard(card) {
   content.querySelector('[data-audio="word"]').dataset.path = wordAudio;
   content.querySelector('[data-audio="example"]').dataset.path = exampleAudio;
   return content;
+}
+
+function renderPosGuide() {
+  const sections = get('pos-rule-groups');
+  for (const {name, pos, position, endings} of POS_GUIDE) {
+    const rule = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = name + ' ' + pos;
+    const sentence = document.createElement('p');
+    sentence.textContent = position;
+    const examples = document.createElement('dl');
+    for (const [suffix, words] of endings) {
+      const term = document.createElement('dt');
+      term.lang = 'en';
+      term.textContent = suffix;
+      const definition = document.createElement('dd');
+      definition.lang = 'en';
+      definition.textContent = words;
+      examples.append(term, definition);
+    }
+    rule.append(summary, sentence, examples);
+    sections.append(rule);
+  }
+  for (const text of POS_EXCEPTIONS) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    get('pos-exceptions').append(item);
+  }
 }
 
 function showDailyCard(moveFocus = false) {
@@ -267,6 +293,10 @@ for (const tab of tabs) {
     window.scrollTo(0, 0);
   });
 }
+get('pos-guide-open').addEventListener('click', () => {
+  stopAudio();
+  get('pos-guide').showModal();
+});
 get('refresh-app').addEventListener('click', () => {
   const url = new URL(window.location.href);
   url.searchParams.set('_refresh', String(Date.now()));
@@ -307,3 +337,4 @@ document.addEventListener('visibilitychange', () => {
 syncDay();
 showDailyCard();
 renderLibrary();
+renderPosGuide();

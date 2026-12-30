@@ -1,0 +1,36 @@
+多益試用版圖片來源與授權
+
+GitHub 原始圖檔
+
+Tabler Icons（Paweł Kuna）採 MIT 授權。試用版保留原始 SVG 與授權文字。
+專案 https://github.com/tabler/tabler-icons/releases/tag/v3.44.0
+本機授權 images/github/Tabler-MIT.txt
+
+Material Design Icons（Pictogrammers）的 calendar-arrow-right 採 Apache 2.0 授權。
+圖示資料 https://pictogrammers.com/library/mdi/icon/calendar-arrow-right/
+原始專案授權 images/github/MaterialDesign-Apache-2.0.txt
+完整授權 images/github/Apache-2.0.txt
+
+reservation  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/calendar-check.svg
+refund  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/receipt-refund.svg
+deadline  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/calendar-time.svg
+invoice  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/file-invoice.svg
+applicant  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/user-edit.svg
+receipt  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/receipt.svg
+shipment  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/truck-delivery.svg
+notify  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/bell-ringing.svg
+inventory  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/packages.svg
+postpone  https://github.com/Templarian/MaterialDesign-SVG/blob/9e04201d4557e729822fb57f62a316c3dea1d4a8/svg/calendar-arrow-right.svg
+renew  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/calendar-repeat.svg
+warehouse  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/building-warehouse.svg
+inspection  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/clipboard-search.svg
+itinerary  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/map-route.svg
+eligible  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/user-check.svg
+authorize  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/signature.svg
+promptly  https://github.com/tabler/tabler-icons/blob/6d128ed935d4546607b1e4d5d08c8b27bdbe7758/icons/outline/clock-bolt.svg
+
+ImageGen 生成的情境圖
+accommodate  有與會者和多排座椅的會議室，前方標示 CAPACITY 60  images/generated/accommodate.webp
+defective  辦公室印表機卡紙，出紙口露出皺紙並亮故障燈  images/generated/defective.webp
+mandatory  倉庫入口有 SAFETY TRAINING REQUIRED 告示，員工準備參加訓練  images/generated/mandatory.webp
+

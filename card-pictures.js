@@ -1,0 +1,22 @@
+const CARD_PICTURES = new Map([
+  ["accommodate",{"src":"images/generated/accommodate.webp","alt":"會議室裡有多排座椅，桌上的牌子標示可容納六十人。","position":"center 87%"}],
+  ["applicant",{"src":"images/github/applicant.svg","alt":"人物和填寫符號，表示正在提出申請的人。","kind":"icon"}],
+  ["authorize",{"src":"images/github/authorize.svg","alt":"簽名核准的圖示。","kind":"icon"}],
+  ["deadline",{"src":"images/github/deadline.svg","alt":"行事曆和時鐘，表示某項工作有截止日期與時間。","kind":"icon"}],
+  ["defective",{"src":"images/generated/defective.webp","alt":"辦公室印表機的出紙口卡住皺紙，亮起故障警示燈。"}],
+  ["eligible",{"src":"images/github/eligible.svg","alt":"勾選通過的人物，表示符合資格。","kind":"icon"}],
+  ["inspection",{"src":"images/github/inspection.svg","alt":"有放大鏡的檢查表，表示仔細檢查。","kind":"icon"}],
+  ["inventory",{"src":"images/github/inventory.svg","alt":"成組的箱裝貨物，表示手上的庫存。","kind":"icon"}],
+  ["invoice",{"src":"images/github/invoice.svg","alt":"列有請款項目的文件圖示。","kind":"icon"}],
+  ["itinerary",{"src":"images/github/itinerary.svg","alt":"依序標出停靠點的旅程路線圖。","kind":"icon"}],
+  ["mandatory",{"src":"images/generated/mandatory.webp","alt":"倉庫的入口標示必須接受安全訓練，幾位員工正在報到。","position":"center 18%"}],
+  ["notify",{"src":"images/github/notify.svg","alt":"正在響的通知鈴。","kind":"icon"}],
+  ["postpone",{"src":"images/github/postpone.svg","alt":"行事曆加上向右箭頭，表示將活動移到較晚的日期。","kind":"icon"}],
+  ["promptly",{"src":"images/github/promptly.svg","alt":"有閃電的時鐘，表示迅速且不拖延。","kind":"icon"}],
+  ["receipt",{"src":"images/github/receipt.svg","alt":"附有付款明細的收據圖示。","kind":"icon"}],
+  ["refund",{"src":"images/github/refund.svg","alt":"附有退回箭頭的單據，表示退款。","kind":"icon"}],
+  ["renew",{"src":"images/github/renew.svg","alt":"有循環箭頭的行事曆，表示續期。","kind":"icon"}],
+  ["reservation",{"src":"images/github/reservation.svg","alt":"勾選標記的行事曆，表示已確認預訂。","kind":"icon"}],
+  ["shipment",{"src":"images/github/shipment.svg","alt":"運送一批貨物的貨車。","kind":"icon"}],
+  ["warehouse",{"src":"images/github/warehouse.svg","alt":"有大門和貨物堆放空間的倉庫。","kind":"icon"}]
+]);
