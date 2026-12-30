@@ -1,0 +1,291 @@
+const DAILY_SIZE = 10;
+const STORAGE_KEY = 'eddy-toeic-trial-v1';
+const get = id => document.getElementById(id);
+const tabs = document.querySelectorAll('[data-page]');
+const cardsByWord = new Map(CARDS.map(card => [card[0], card]));
+const sortedCards = [...CARDS].sort((left, right) => left[0].localeCompare(right[0], 'en'));
+
+let dailyDate;
+let deck = [];
+let answers = [];
+let revealed = false;
+let activePage = 'daily';
+let activeAudio = null;
+
+function dayKey(date = new Date()) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0'))
+    .join('-');
+}
+
+function selectDailyCards(date) {
+  let seed = Number(date.replaceAll('-', ''));
+  const cards = [...CARDS];
+  for (let end = cards.length - 1; end > 0; end--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const target = Math.floor((seed / 4294967296) * (end + 1));
+    [cards[target], cards[end]] = [cards[end], cards[target]];
+  }
+  return cards.slice(0, DAILY_SIZE);
+}
+
+function readProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved?.date === dailyDate && Array.isArray(saved.answers)) {
+      const sameDeck = Array.isArray(saved.words) && deck.every((card, index) => card[0] === saved.words[index]);
+      if (sameDeck && saved.answers.length <= deck.length && saved.answers.every(answer => typeof answer === 'boolean')) {
+        return saved.answers;
+      }
+    }
+  } catch {
+    // The current session still works if storage is unavailable.
+  }
+  return [];
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      date: dailyDate, words: deck.map(card => card[0]), answers
+    }));
+  } catch {
+    // Storage availability does not affect answering the cards.
+  }
+}
+
+function syncDay() {
+  const date = new Date();
+  const key = dayKey(date);
+  if (key === dailyDate) return false;
+  dailyDate = key;
+  deck = selectDailyCards(key);
+  answers = readProgress();
+  get('today-label').textContent = new Intl.DateTimeFormat('zh-TW', {
+    month: 'numeric', day: 'numeric', weekday: 'short'
+  }).format(date);
+  return true;
+}
+
+function makeCard(card) {
+  const [word, ipa, pos, meaning, example, translation, synonym,
+    synonymZh, antonym, antonymZh, , forms, wordAudio, exampleAudio, , definition] = card;
+  const content = get('card-content').content.cloneNode(true);
+  const fields = {
+    word, ipa, pos, meaning, definition, example, translation, synonym, antonym,
+    'synonym-zh': synonymZh, 'antonym-zh': antonymZh
+  };
+  for (const [field, value] of Object.entries(fields)) {
+    const element = content.querySelector('[data-field="' + field + '"]');
+    element.textContent = value;
+    if (field.endsWith('-zh') && value === '—') element.hidden = true;
+  }
+  for (const form of forms.split(' | ')) {
+    const item = document.createElement('li');
+    item.textContent = form;
+    content.querySelector('[data-field="forms"]').append(item);
+  }
+  content.querySelector('[data-audio="word"]').dataset.path = wordAudio;
+  content.querySelector('[data-audio="example"]').dataset.path = exampleAudio;
+  return content;
+}
+
+function showDailyCard(moveFocus = false) {
+  stopAudio();
+  revealed = false;
+  get('judgment').hidden = true;
+  const complete = answers.length === deck.length;
+  get('completion').hidden = !complete;
+  get('daily-card').replaceChildren();
+  get('progress-bar').max = deck.length;
+  get('progress-bar').value = answers.length;
+  get('progress-text').textContent = complete
+    ? '完成 ' + deck.length + ' / ' + deck.length
+    : '第 ' + (answers.length + 1) + ' / ' + deck.length + ' 題';
+  if (complete) {
+    showResults(moveFocus);
+    return;
+  }
+
+  const card = deck[answers.length];
+  const wrapper = document.createElement('div');
+  wrapper.className = 'flip-wrapper';
+  const inner = document.createElement('div');
+  inner.className = 'flip-inner';
+  const front = document.createElement('button');
+  front.type = 'button';
+  front.className = 'flip-front';
+  front.setAttribute('aria-label', card[0] + '，翻看答案');
+  const word = document.createElement('span');
+  word.className = 'front-word';
+  word.lang = 'en';
+  word.textContent = card[0];
+  const hint = document.createElement('span');
+  hint.className = 'flip-hint';
+  hint.textContent = '點卡片翻看答案';
+  front.append(word, hint);
+
+  const back = document.createElement('div');
+  back.className = 'flip-back';
+  back.inert = true;
+  back.setAttribute('aria-hidden', 'true');
+  back.append(makeCard(card));
+  front.addEventListener('click', () => {
+    if (revealed) return;
+    revealed = true;
+    inner.classList.add('flipped');
+    front.inert = true;
+    front.setAttribute('aria-hidden', 'true');
+    back.inert = false;
+    back.removeAttribute('aria-hidden');
+    get('judgment').hidden = false;
+    back.querySelector('h3').focus({preventScroll: true});
+  });
+  inner.append(front, back);
+  wrapper.append(inner);
+  get('daily-card').append(wrapper);
+  if (moveFocus) front.focus({preventScroll: true});
+}
+
+function showResults(moveFocus) {
+  const remembered = answers.filter(Boolean).length;
+  get('remembered-score').textContent = remembered;
+  get('review-score').textContent = answers.length - remembered;
+  const list = get('review-words');
+  list.replaceChildren();
+  answers.forEach((answer, index) => {
+    if (answer) return;
+    const item = document.createElement('li');
+    item.lang = 'en';
+    item.textContent = deck[index][0];
+    list.append(item);
+  });
+  get('review-summary').hidden = list.children.length === 0;
+  if (moveFocus) get('completion-title').focus({preventScroll: true});
+}
+
+function answer(remembered) {
+  if (!revealed || answers.length >= deck.length) return;
+  answers.push(remembered);
+  saveProgress();
+  get('daily-feedback').textContent = '已作答 ' + answers.length + ' 題';
+  showDailyCard(true);
+}
+
+function renderLibrary() {
+  const query = get('word-search').value.trim().toLocaleLowerCase();
+  const list = get('word-list');
+  list.replaceChildren();
+  const matches = sortedCards.filter(card => [card[0], card[3]].some(
+    field => field.toLocaleLowerCase().includes(query)
+  ));
+  for (const [word, , pos, meaning] of matches) {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.word = word;
+    const english = document.createElement('span');
+    english.lang = 'en';
+    english.className = 'list-word';
+    english.textContent = word;
+    const chinese = document.createElement('span');
+    chinese.className = 'list-meaning';
+    chinese.textContent = pos + ' ' + meaning;
+    button.append(english, chinese);
+    item.append(button);
+    list.append(item);
+  }
+  get('no-matches').hidden = matches.length !== 0;
+  get('library-count').textContent = query ? matches.length + ' / ' + CARDS.length + ' 字' : '共 ' + CARDS.length + ' 字';
+}
+
+function stopAudio() {
+  if (activeAudio) {
+    const {clip, button} = activeAudio;
+    activeAudio = null;
+    clip.pause();
+    button.classList.remove('playing');
+    button.setAttribute('aria-pressed', 'false');
+    button.textContent = '▶';
+  }
+  get('audio-status').hidden = true;
+}
+
+function playAudio(button) {
+  if (activeAudio?.button === button) {
+    stopAudio();
+    return;
+  }
+  stopAudio();
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch {
+    // The browser's default playback mode remains usable.
+  }
+  const clip = new Audio(button.dataset.path);
+  activeAudio = {clip, button};
+  const failed = () => {
+    if (activeAudio?.clip !== clip) return;
+    stopAudio();
+    const status = get('audio-status');
+    status.textContent = '語音暫時無法播放，請再點一次。';
+    status.hidden = false;
+  };
+  clip.addEventListener('ended', () => {
+    if (activeAudio?.clip === clip) stopAudio();
+  }, {once: true});
+  clip.addEventListener('error', failed, {once: true});
+  button.classList.add('playing');
+  button.setAttribute('aria-pressed', 'true');
+  button.textContent = '■';
+  clip.play().catch(failed);
+}
+
+for (const tab of tabs) {
+  tab.addEventListener('click', () => {
+    const page = tab.dataset.page;
+    if (page === activePage) return;
+    stopAudio();
+    activePage = page;
+    if (page === 'daily' && syncDay()) showDailyCard();
+    get('daily').hidden = page !== 'daily';
+    get('library').hidden = page !== 'library';
+    for (const other of tabs) other.setAttribute('aria-pressed', String(other === tab));
+    window.scrollTo(0, 0);
+  });
+}
+get('remember').addEventListener('click', () => answer(true));
+get('review').addEventListener('click', () => answer(false));
+get('restart').addEventListener('click', () => {
+  syncDay();
+  answers = [];
+  saveProgress();
+  showDailyCard(true);
+  window.scrollTo(0, 0);
+});
+get('word-search').addEventListener('input', renderLibrary);
+get('word-list').addEventListener('click', event => {
+  const button = event.target.closest('[data-word]');
+  if (!button) return;
+  get('library-detail').replaceChildren(makeCard(cardsByWord.get(button.dataset.word)));
+  get('library-list').hidden = true;
+  get('library-card').hidden = false;
+  get('library-detail').querySelector('h3').focus({preventScroll: true});
+  window.scrollTo(0, 0);
+});
+get('back-to-list').addEventListener('click', () => {
+  stopAudio();
+  get('library-card').hidden = true;
+  get('library-list').hidden = false;
+  get('word-search').focus();
+});
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-audio]');
+  if (button) playAudio(button);
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && syncDay()) showDailyCard();
+});
+syncDay();
+showDailyCard();
+renderLibrary();

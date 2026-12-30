@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f13">
+  <title>多益單字卡｜20 字試用版</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="cards.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-content">
+      <h1>📚 多益單字卡</h1>
+      <span class="edition">20 字試用版</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section id="daily" aria-labelledby="daily-title">
+      <div class="page-heading">
+        <h2 id="daily-title">每日抽考</h2>
+        <span id="today-label" class="muted"></span>
+      </div>
+      <div id="daily-progress" class="progress-row">
+        <progress id="progress-bar" aria-label="今日作答進度"></progress>
+        <span id="progress-text"></span>
+      </div>
+      <div id="daily-card"></div>
+      <div id="judgment" class="judgment" hidden>
+        <button id="review" type="button" class="button review-button">再複習</button>
+        <button id="remember" type="button" class="button remember-button">記得</button>
+      </div>
+      <section id="completion" class="completion" aria-labelledby="completion-title" hidden>
+        <h3 id="completion-title" tabindex="-1">今天的抽考完成</h3>
+        <div class="score-row">
+          <div><strong id="remembered-score"></strong><span>記得</span></div>
+          <div><strong id="review-score"></strong><span>再複習</span></div>
+        </div>
+        <div id="review-summary" hidden>
+          <h4>再複習的單字</h4>
+          <ul id="review-words"></ul>
+        </div>
+        <button id="restart" type="button" class="button primary">重考今日 10 字</button>
+      </section>
+      <p id="daily-feedback" class="visually-hidden" role="status"></p>
+    </section>
+
+    <section id="library" aria-labelledby="library-title" hidden>
+      <div class="page-heading">
+        <h2 id="library-title">全部單字</h2>
+        <span id="library-count" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="library-list">
+        <label for="word-search" class="visually-hidden">搜尋英文或中文</label>
+        <input id="word-search" type="search" placeholder="搜尋英文或中文" autocomplete="off">
+        <ul id="word-list" class="word-list"></ul>
+        <p id="no-matches" class="empty-message muted" hidden>找不到符合的單字。</p>
+      </div>
+      <div id="library-card" hidden>
+        <button id="back-to-list" type="button" class="button back-button">返回單字列表</button>
+        <div id="library-detail"></div>
+      </div>
+    </section>
+    <p id="audio-status" class="audio-status" role="status" hidden></p>
+  </main>
+
+  <nav class="tab-bar" aria-label="多益單字卡功能">
+    <div class="tab-content">
+      <button type="button" aria-pressed="true" data-page="daily">
+        <span class="tab-icon" aria-hidden="true">⚡</span>每日抽考
+      </button>
+      <button type="button" aria-pressed="false" data-page="library">
+        <span class="tab-icon" aria-hidden="true">📖</span>全部單字
+      </button>
+    </div>
+  </nav>
+
+  <template id="card-content">
+    <article class="detail-card">
+      <div class="card-header">
+        <div class="word-label">
+          <h3 data-field="word" lang="en" tabindex="-1"></h3>
+          <span class="phonetic" data-field="ipa"></span>
+        </div>
+        <button class="audio-btn" type="button" data-audio="word" aria-label="播放單字" aria-pressed="false">▶</button>
+      </div>
+      <div class="definition-block">
+        <span class="pos" data-field="pos"></span>
+        <p class="meaning" data-field="meaning"></p>
+        <p class="english-definition" data-field="definition" lang="en"></p>
+      </div>
+      <div class="card-section">
+        <h4>例句</h4>
+        <div class="example-row">
+          <p class="example" data-field="example" lang="en"></p>
+          <button class="audio-btn" type="button" data-audio="example" aria-label="播放英文例句" aria-pressed="false">▶</button>
+        </div>
+        <p class="translation" data-field="translation"></p>
+      </div>
+      <div class="card-section">
+        <h4>詞性變化</h4>
+        <ul class="word-forms" data-field="forms"></ul>
+      </div>
+      <div class="card-section relations">
+        <div class="relation synonym">
+          <h4>近義詞</h4>
+          <p data-field="synonym" lang="en"></p>
+          <p data-field="synonym-zh"></p>
+        </div>
+        <div class="relation antonym">
+          <h4>反義詞</h4>
+          <p data-field="antonym" lang="en"></p>
+          <p data-field="antonym-zh"></p>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,10 @@
+多益單字卡 20 字試用版
+
+詞目選自 Charles Browne 與 Brent Culligan 的 TOEIC Service List。
+資料授權 CC BY-SA 4.0。試版選取 20 個詞目，另編寫繁體中文與英文釋義、雙語例句、同反義詞及詞性變化。
+作者資料與原始清單 https://www.newgeneralservicelist.com/toeic-service-list
+授權條款 https://creativecommons.org/licenses/by-sa/4.0/
+保存的 GitHub 詞表版本 https://github.com/TKomi/FlashCard-Data/blob/9cb59d2086843d7f365afe64796196ac12897e60/tsl/TOEIC_Service_List.csv
+
+詞卡欄位與語音沿用 Eddy 英文字卡的做法。40 個 MP3 以本機 Kokoro am_puck 產生。
+以瀏覽器開啟 index.html 可操作。每日抽考依裝置本地日期抽 10 張，同一天題目固定，作答進度保存在目前瀏覽器。
