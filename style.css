@@ -135,13 +135,29 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; 
 }
 #word-search::placeholder { color: var(--muted); }
 .word-list { display: grid; gap: 8px; list-style: none; padding: 0; }
-.word-list button {
+.word-list-item { border: 1px solid var(--border); border-radius: 11px; background: var(--card-bg); }
+.word-entry {
   display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 68px;
-  text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--card-bg);
+  text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
 }
-.word-list button:hover { border-color: var(--primary); }
+.word-entry:hover .list-word { color: var(--primary-text); }
 .list-word { font-weight: 700; overflow-wrap: anywhere; }
 .list-meaning { color: var(--muted); font-size: .86rem; line-height: 1.4; margin-top: 4px; }
+.word-progress-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; padding: 0 12px 10px; }
+.word-status-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.word-status-button {
+  display: inline-grid; place-items: center; min-height: 44px; padding: 5px 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--bg);
+  color: var(--muted); font-size: .875rem; font-weight: 650;
+}
+.word-status-button:hover { border-color: var(--primary); }
+.word-status-button[data-word-status="known"][aria-pressed="true"] {
+  background: #183e2b; border-color: #398a59; color: #a5f1be;
+}
+.word-status-button[data-word-status="review"][aria-pressed="true"] {
+  background: #4c252e; border-color: #b35664; color: #ffd0d4;
+}
+.last-quiz { color: var(--muted); font-size: .875rem; }
 .back-button { margin-bottom: 12px; }
 .empty-message { padding: 12px 4px; }
 .credits-link { display: inline-block; margin-top: 14px; color: #c7d2fe; font-size: .875rem; }

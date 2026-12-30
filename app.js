@@ -1,9 +1,16 @@
 const DAILY_SIZE = 10;
 const STORAGE_KEY = 'eddy-toeic-trial-v1';
+const WORD_PROGRESS_PREFIX = 'eddy-toeic-word-progress-v1:';
+const STATUS_LABELS = {known: '已學會', review: '需複習'};
+const quizTime = new Intl.DateTimeFormat('zh-TW', {
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
 const get = id => document.getElementById(id);
 const tabs = document.querySelectorAll('[data-page]');
 const cardsByWord = new Map(CARDS.map(card => [card[0], card]));
 const sortedCards = [...CARDS].sort((left, right) => left[0].localeCompare(right[0], 'en'));
+const wordProgress = new Map();
 
 let dailyDate;
 let deck = [];
@@ -29,17 +36,21 @@ function selectDailyCards(date) {
   return cards.slice(0, DAILY_SIZE);
 }
 
-function readProgress() {
+function readStoredQuiz() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved?.date === dailyDate && Array.isArray(saved.answers)) {
-      const sameDeck = Array.isArray(saved.words) && deck.every((card, index) => card[0] === saved.words[index]);
-      if (sameDeck && saved.answers.length <= deck.length && saved.answers.every(answer => typeof answer === 'boolean')) {
-        return saved.answers;
-      }
-    }
+    return JSON.parse(localStorage.getItem(STORAGE_KEY));
   } catch {
-    // The current session still works if storage is unavailable.
+    return null;
+  }
+}
+
+function readProgress() {
+  const saved = readStoredQuiz();
+  if (saved?.date === dailyDate && Array.isArray(saved.words) && Array.isArray(saved.answers)) {
+    const sameDeck = deck.every((card, index) => card[0] === saved.words[index]);
+    if (sameDeck && saved.answers.length <= deck.length && saved.answers.every(answer => typeof answer === 'boolean')) {
+      return saved.answers;
+    }
   }
   return [];
 }
@@ -52,6 +63,68 @@ function saveProgress() {
   } catch {
     // Storage availability does not affect answering the cards.
   }
+}
+
+function parseWordProgress(value) {
+  try {
+    const result = JSON.parse(value);
+    return Object.hasOwn(STATUS_LABELS, result?.status) ? result : null;
+  } catch {
+    return null;
+  }
+}
+
+function restoreWordProgress() {
+  try {
+    for (const word of cardsByWord.keys()) {
+      const result = parseWordProgress(localStorage.getItem(WORD_PROGRESS_PREFIX + word));
+      if (result) wordProgress.set(word, result);
+    }
+  } catch {
+    // Progress can still be marked during this session.
+  }
+  const saved = readStoredQuiz();
+  if (!Array.isArray(saved?.words) || !Array.isArray(saved.answers) || !/^\d{4}-\d{2}-\d{2}$/.test(saved.date)) return;
+  saved.answers.forEach((remembered, index) => {
+    const word = saved.words[index];
+    const existing = wordProgress.get(word);
+    if (typeof remembered !== 'boolean' || !cardsByWord.has(word) || existing?.lastQuizDay) return;
+    markWord(word, existing?.status ?? (remembered ? 'known' : 'review'), {lastQuizDay: saved.date});
+  });
+}
+
+function renderWordProgress(row, word) {
+  const result = wordProgress.get(word);
+  for (const button of row.querySelectorAll('[data-word-status]')) {
+    button.setAttribute('aria-pressed', String(result?.status === button.dataset.wordStatus));
+  }
+  const lastQuiz = row.querySelector('[data-last-quiz-word]');
+  const moment = result?.lastQuizAt ? new Date(result.lastQuizAt) : null;
+  const displayTime = moment && !Number.isNaN(moment.getTime());
+  lastQuiz.hidden = !result?.lastQuizDay;
+  if (lastQuiz.hidden) {
+    lastQuiz.removeAttribute('datetime');
+    lastQuiz.textContent = '';
+  } else {
+    lastQuiz.dateTime = displayTime ? result.lastQuizAt : result.lastQuizDay;
+    lastQuiz.textContent = '上次抽考 ' + (displayTime ? quizTime.format(moment) : result.lastQuizDay.replaceAll('-', '/'));
+  }
+}
+
+function updateWordRow(word) {
+  const entry = get('word-list').querySelector('[data-word="' + CSS.escape(word) + '"]');
+  if (entry) renderWordProgress(entry.closest('li'), word);
+}
+
+function markWord(word, status, quiz = {}) {
+  const result = {...wordProgress.get(word), ...quiz, status};
+  wordProgress.set(word, result);
+  try {
+    localStorage.setItem(WORD_PROGRESS_PREFIX + word, JSON.stringify(result));
+  } catch {
+    // The marker still works during this session.
+  }
+  updateWordRow(word);
 }
 
 function syncDay() {
@@ -205,6 +278,9 @@ function showResults(moveFocus) {
 
 function answer(remembered) {
   if (!revealed || answers.length >= deck.length) return;
+  const word = deck[answers.length][0];
+  const now = new Date();
+  markWord(word, remembered ? 'known' : 'review', {lastQuizDay: dayKey(now), lastQuizAt: now.toISOString()});
   answers.push(remembered);
   saveProgress();
   get('daily-feedback').textContent = '已作答 ' + answers.length + ' 題';
@@ -220,8 +296,10 @@ function renderLibrary() {
   ));
   for (const [word, , pos, meaning] of matches) {
     const item = document.createElement('li');
+    item.className = 'word-list-item';
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'word-entry';
     button.dataset.word = word;
     const english = document.createElement('span');
     english.lang = 'en';
@@ -231,7 +309,27 @@ function renderLibrary() {
     chinese.className = 'list-meaning';
     chinese.textContent = pos + ' ' + meaning;
     button.append(english, chinese);
-    item.append(button);
+    const progressRow = document.createElement('div');
+    progressRow.className = 'word-progress-row';
+    const controls = document.createElement('div');
+    controls.className = 'word-status-actions';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', word + ' 的熟悉度');
+    for (const [status, label] of Object.entries(STATUS_LABELS)) {
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'word-status-button';
+      marker.dataset.statusWord = word;
+      marker.dataset.wordStatus = status;
+      marker.textContent = label;
+      controls.append(marker);
+    }
+    const lastQuiz = document.createElement('time');
+    lastQuiz.className = 'last-quiz';
+    lastQuiz.dataset.lastQuizWord = word;
+    progressRow.append(controls, lastQuiz);
+    item.append(button, progressRow);
+    renderWordProgress(item, word);
     list.append(item);
   }
   get('no-matches').hidden = matches.length !== 0;
@@ -313,6 +411,11 @@ get('restart').addEventListener('click', () => {
 });
 get('word-search').addEventListener('input', renderLibrary);
 get('word-list').addEventListener('click', event => {
+  const marker = event.target.closest('[data-word-status]');
+  if (marker) {
+    markWord(marker.dataset.statusWord, marker.dataset.wordStatus);
+    return;
+  }
   const button = event.target.closest('[data-word]');
   if (!button) return;
   get('library-detail').replaceChildren(makeCard(cardsByWord.get(button.dataset.word)));
@@ -334,6 +437,16 @@ document.addEventListener('click', event => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && syncDay()) showDailyCard();
 });
+window.addEventListener('storage', event => {
+  if (!event.key?.startsWith(WORD_PROGRESS_PREFIX)) return;
+  const word = event.key.slice(WORD_PROGRESS_PREFIX.length);
+  if (!cardsByWord.has(word)) return;
+  const result = parseWordProgress(event.newValue);
+  if (result) wordProgress.set(word, result);
+  else wordProgress.delete(word);
+  updateWordRow(word);
+});
+restoreWordProgress();
 syncDay();
 showDailyCard();
 renderLibrary();
