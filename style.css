@@ -107,7 +107,17 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; 
 }
 .audio-btn:hover { border-color: var(--primary); }
 .audio-btn.playing { background: var(--primary); color: white; }
-.word-forms { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 11px; font-size: .9rem; line-height: 1.5; }
+.word-forms { list-style: none; padding: 0; display: grid; gap: 8px; font-size: .9rem; line-height: 1.5; }
+.word-form-example {
+  border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+  background: rgba(99,102,241,.065);
+}
+.word-form-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.word-form-word { font-size: 1rem; }
+.word-form-pos { color: var(--primary-text); font-weight: 650; }
+.word-form-meaning, .word-form-zh { color: #c6c6d4; }
+.word-form-lines { flex: 1; min-width: 0; padding-top: 4px; overflow-wrap: anywhere; }
+.word-form-zh { margin-top: 3px; }
 .relations { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding-bottom: 15px; }
 .relation { border: 1px solid; border-radius: 11px; padding: 8px 10px; font-size: .92rem; line-height: 1.4; }
 .relation h4 { margin-bottom: 3px; }

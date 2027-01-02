@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f0f13">
   <title>多益單字卡｜20 字試用版</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="task-calendar.css?v=5">
   <script defer src="cards.js?v=3"></script>
   <script defer src="card-pictures.js?v=3"></script>
   <script defer src="pos-guide.js?v=3"></script>
   <script defer src="task-calendar.js?v=5"></script>
-  <script defer src="app.js?v=5"></script>
+  <script defer src="word-form-examples.js?v=6"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
   <header class="top-bar">
@@ -187,6 +188,22 @@
         </div>
       </div>
     </article>
+  </template>
+  <template id="word-form-content">
+    <li class="word-form-example">
+      <div class="word-form-heading">
+        <strong class="word-form-word" lang="en"></strong>
+        <span class="word-form-pos"></span>
+        <span class="word-form-meaning"></span>
+      </div>
+      <div class="example-row">
+        <div class="word-form-lines">
+          <p class="word-form-en" lang="en"></p>
+          <p class="word-form-zh"></p>
+        </div>
+        <button class="audio-btn" type="button" data-audio="form" aria-pressed="false">▶</button>
+      </div>
+    </li>
   </template>
 </body>
 </html>

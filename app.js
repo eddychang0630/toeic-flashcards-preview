@@ -191,14 +191,34 @@ function makeCard(card) {
     if (picture.position) image.style.objectPosition = picture.position;
     content.querySelector('.definition-block').after(image);
   }
-  for (const form of forms.split(' | ')) {
-    const item = document.createElement('li');
-    item.textContent = form;
-    content.querySelector('[data-field="forms"]').append(item);
-  }
+  renderWordForms(content.querySelector('[data-field="forms"]'), word, forms);
   content.querySelector('[data-audio="word"]').dataset.path = wordAudio;
   content.querySelector('[data-audio="example"]').dataset.path = exampleAudio;
   return content;
+}
+
+function renderWordForms(list, word, compact) {
+  const forms = Object.hasOwn(WORD_FORM_EXAMPLES, word) ? WORD_FORM_EXAMPLES[word] : [];
+  if (!forms.length) {
+    for (const label of (compact || '—').split(' | ')) {
+      const item = document.createElement('li');
+      item.textContent = label;
+      list.append(item);
+    }
+    return;
+  }
+  for (const {form, pos, meaning, example, translation, audio} of forms) {
+    const row = get('word-form-content').content.cloneNode(true);
+    row.querySelector('.word-form-word').textContent = form;
+    row.querySelector('.word-form-pos').textContent = pos;
+    row.querySelector('.word-form-meaning').textContent = meaning;
+    row.querySelector('.word-form-en').textContent = example;
+    row.querySelector('.word-form-zh').textContent = translation;
+    const play = row.querySelector('[data-audio=form]');
+    play.dataset.path = audio;
+    play.setAttribute('aria-label', '播放 ' + form + ' 和英文例句');
+    list.append(row);
+  }
 }
 
 function renderPosGuide() {
@@ -232,6 +252,7 @@ function renderPosGuide() {
 function showDailyCard(moveFocus = false) {
   stopAudio();
   updateQuizReminder();
+  if (moveFocus) window.scrollTo(0, 0);
   revealed = false;
   get('judgment').hidden = true;
   const complete = answers.length === deck.length;
